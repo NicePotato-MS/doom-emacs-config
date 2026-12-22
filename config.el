@@ -53,7 +53,8 @@
 ; for your own selfish desires
 (load! "local")
 
-; languages meow
+
+; programming languages meow
 
 
 ; woadin
@@ -151,3 +152,21 @@
 (after! apheleia
   (setf (alist-get 'rustfmt apheleia-formatters)
         '("rustfmt" "+nightly" "--quiet" "--emit" "stdout")))
+
+
+;; Markup languages wow so crazy
+ 
+
+;; markdown how original
+
+(after! markdown-mode
+  (setopt markdown-header-scaling t
+          markdown-header-scaling-values '(2.0 1.8 1.6 1.4 1.2 1.0)) ; match asciidoc
+  (setq markdown-fontify-code-blocks-natively t)
+  (setq markdown-fontify-whole-heading-line nil)
+  (custom-set-faces! '(markdown-header-delimiter-face :inherit markdown-markup-face)))
+
+;; rdoc ruby docs !!! so shiny !!!
+
+(use-package! rdoc-mode
+  :mode "\\.rdoc\\'")

@@ -9,6 +9,16 @@
 
 (package! odin-mode :disable t)
 
+; markup
+(package! textile-mode)
+(package! adoc-mode)
+(package! creole-mode)
+(package! mediawiki
+  :recipe (:host github :repo "hexmode/mediawiki-el"))
+(package! rdoc-mode
+  :recipe (:host github :repo "ruby/elisp-rdoc-mode"))
+
+
 ;; To install SOME-PACKAGE from MELPA, ELPA or emacsmirror:
 ;; (package! some-package)
 
