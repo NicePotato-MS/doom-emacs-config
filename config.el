@@ -1,25 +1,72 @@
-;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
+;;; $DOOMDIR/config.el --- Config -*- lexical-binding: t; -*-
 
-; reload with SPC r r
+;;; Commentary:
 
-(setq org-directory "~/org/")
+;;; Code:
+
+;; reload with SPC h r r
 
 ;; meow :3
-(setq doom-theme 'doom-dark+)
-(setq display-line-numbers-type 'relative) ; nil: off, t: linear, relative: 'relative
+(setopt doom-theme 'doom-dark+)
+(custom-set-faces!
+  `(outline-1 :foreground ,(doom-color 'magenta))
+  `(outline-2 :foreground ,(doom-darken 'magenta 0.1))
+  `(outline-3 :foreground ,(doom-darken 'magenta 0.175))
+  `(outline-4 :foreground ,(doom-darken 'magenta 0.25))
+  `(outline-5 :foreground ,(doom-darken 'magenta 0.325))
+  `(outline-6 :foreground ,(doom-darken 'magenta 0.4))
+  `(outline-7 :foreground ,(doom-blend (doom-color 'base7) (doom-darken 'magenta 0.4) 0.3))
+  `(outline-8 :foreground ,(doom-blend (doom-color 'base7) (doom-darken 'magenta 0.4) 0.6)))
+
+(setopt display-line-numbers-type 'relative) ;; nil: off, t: linear, relative: 'relative
 
 (setq-default tab-width 4
               evil-shift-width 4
               indent-tabs-mode nil) ;; no more icky tab characters 🤢
 
-(setq auto-save-visited-interval 0.5) ;; don't lose important bimsness work !!!!
+(defconst +evil-count-limit 10000)
+
+(add-hook 'pre-command-hook
+          (defun +cap-prefix-arg-h ()
+            (when (integerp prefix-arg)
+              (setq prefix-arg (min prefix-arg +evil-count-limit)))))
+
+(advice-add 'evil-motion-range :filter-args
+            (defun +cap-evil-motion-count-a (args)
+              (when (integerp (cadr args))
+                (setcar (cdr args) (min (cadr args) +evil-count-limit)))
+              args))
+
+;; don't lose important bimsness work !!!!
+(setq auto-save-visited-interval 0.5)
 (auto-save-visited-mode +1)
 
 ;; don't lose other peoples important bimsness work !!!!
-(global-auto-revert-mode 1) 
-(setq global-auto-revert-non-file-buffers t)
+(global-auto-revert-mode 1)
+(setopt global-auto-revert-non-file-buffers t)
 
-; look at me and make me big
+;; don't forget how big you were
+(defadvice! save-workspace-layout-first-a (name)
+  :before #'+workspace-save
+  (persp-save-state (persp-get-by-name name)))
+
+(after! persp-mode
+  (persp-def-buffer-save/load
+   :tag-symbol 'def-zoomed-buffer
+   :predicate (lambda (buffer)
+                (with-current-buffer buffer
+                  (and (bound-and-true-p text-scale-mode)
+                       buffer-file-name
+                       (not (file-remote-p buffer-file-name)))))
+   :save-vars '(buffer-file-name major-mode text-scale-mode-amount)
+   :load-function (lambda (savelist load &rest _)
+                    (when-let* ((buffer (funcall load savelist)))
+                      (require 'face-remap)
+                      (with-current-buffer buffer
+                        (text-scale-mode 1))
+                      buffer))))
+
+;; look at me and make me big
 (defun +raise-and-focus-frame-h (&optional frame)
   (when (display-graphic-p frame)
     (with-selected-frame (or frame (selected-frame))
@@ -31,69 +78,45 @@
 (add-hook 'doom-init-ui-hook #'+raise-and-focus-frame-h)
 (add-hook 'server-after-make-frame-hook #'+raise-and-focus-frame-h)
 
-; i don't want your free symbol handouts
+;; i don't want your free symbol handouts
 (remove-hook 'doom-first-buffer-hook #'smartparens-global-mode)
 
-; crush the cursor's hopes and dreams
+;; crush the cursor's hopes and dreams
 (use-package! centered-cursor-mode
-  :hook ((prog-mode text-mode conf-mode) . centered-cursor-mode)
+  :hook (prog-mode text-mode conf-mode)
   :config
   (setq ccm-recenter-at-end-of-file t))
 
-; i don't want to keep pressing backspace twice
-(setq +electric-continue-comments nil)
+;; i don't want to keep pressing backspace twice
+(setopt +electric-continue-comments nil)
 
-; do not hide the facts !!!!
+;; do not hide the facts !!!!
 (add-hook! 'compilation-mode-hook #'+word-wrap-mode)
 
-; to replace M-d M-d
+;; to replace M-d M-d
 (use-package! auto-rename-tag
   :hook ((web-mode nxml-mode mhtml-mode) . auto-rename-tag-mode))
 
-; for your own selfish desires
+;; for your own selfish desires
 (load! "local")
 
 
-; programming languages meow
+;; programming languages meow
 
 
-; woadin
-(use-package! odin-ts-mode
-  :mode "\\.odin\\'")
-  ;; :hook (odin-ts-mode . eglot-ensure))
-
-(add-hook 'odin-ts-mode-local-vars-hook #'lsp! 'append)
-
+;; woadin
 (when-let* ((ols (executable-find "ols")))
   (setq lsp-odin-ols-binary-path ols))
 
-(after! treesit
-  (add-to-list 'treesit-language-source-alist
-               '(odin "https://github.com/tree-sitter-grammars/tree-sitter-odin"))
-  (add-to-list 'treesit-language-source-alist
-               '(python "https://github.com/tree-sitter/tree-sitter-python"))
-  (unless (treesit-language-available-p 'odin)
-    (treesit-install-language-grammar 'odin))
-  (unless (treesit-language-available-p 'python)
-    (treesit-install-language-grammar 'python)))
-
-;; (after! eglot
-;;   (add-to-list 'eglot-server-programs
-;;                '((odin-ts-mode) . ("ols"))))
-
-(defun +odin-ols-check-on-open-h () ;; dear god
-  (when (eq major-mode 'odin-ts-mode)
-    (run-with-timer 0.2 nil (lambda (buf)
-      (when (buffer-live-p buf)
-        (with-current-buffer buf
-          (set-buffer-modified-p t)
-          (save-buffer)))) (current-buffer))))
+(defun +odin-ols-check-on-open-h ()
+  (when (derived-mode-p 'odin-mode 'odin-ts-mode)
+    (lsp--text-document-did-save)))
 
 ;; (add-hook 'eglot-managed-mode-hook #'+odin-ols-check-on-open-h)
 (add-hook 'lsp-after-open-hook #'+odin-ols-check-on-open-h)
 
 
-; EW PYTHON I HATE PYTHON SCREW YOU PYTHON EWWWW
+;; EW PYTHON I HATE PYTHON SCREW YOU PYTHON EWWWW
 (setq python-shell-interpreter (expand-file-name "~/.venv/bin/python"))
 
 (after! lsp-pyright
@@ -156,17 +179,63 @@
 
 ;; Markup languages wow so crazy
  
+;; Shared rules for org, markdown, adoc, reStructuredText, textile, and LaTeX
+(custom-set-faces!
+  '((org-level-1 org-document-title markdown-header-face-1
+     adoc-title-0-face rst-level-1 textile-h1-face
+     font-latex-sectioning-0-face)
+    :inherit outline-1 :height 2.0 :weight bold)
+  '((org-level-2 markdown-header-face-2
+     adoc-title-1-face rst-level-2 textile-h2-face
+     font-latex-sectioning-1-face)
+    :inherit outline-2 :height 1.8 :weight bold)
+  '((org-level-3 markdown-header-face-3
+     adoc-title-2-face rst-level-3 textile-h3-face
+     font-latex-sectioning-2-face)
+    :inherit outline-3 :height 1.6 :weight bold)
+  '((org-level-4 markdown-header-face-4
+     adoc-title-3-face rst-level-4 textile-h4-face
+     font-latex-sectioning-3-face)
+    :inherit outline-4 :height 1.4 :weight bold)
+  '((org-level-5 markdown-header-face-5
+     adoc-title-4-face rst-level-5 textile-h5-face
+     font-latex-sectioning-4-face)
+    :inherit outline-5 :height 1.2 :weight bold)
+  '((org-level-6 markdown-header-face-6
+     adoc-title-5-face rst-level-6 textile-h6-face
+     font-latex-sectioning-5-face)
+    :inherit outline-6 :height 1.0 :weight bold)
+  '(org-level-7 :inherit outline-7 :height 1.0 :weight bold)
+  '(org-level-8 :inherit outline-8 :height 1.0 :weight bold)
+  '(markdown-header-delimiter-face :inherit markdown-markup-face))
 
-;; markdown how original
+;; Org (.org) - emacs hood classic
+(after! org
+  (setq org-src-fontify-natively t
+        org-fontify-whole-heading-line nil
+        org-cycle-level-faces nil))
 
+;; AsciiDoc (.adoc) - how professional!
+(after! adoc-mode
+  (setq adoc-fontify-code-blocks-natively t))
+
+;; markdown (.md) - how original
 (after! markdown-mode
-  (setopt markdown-header-scaling t
-          markdown-header-scaling-values '(2.0 1.8 1.6 1.4 1.2 1.0)) ; match asciidoc
-  (setq markdown-fontify-code-blocks-natively t)
-  (setq markdown-fontify-whole-heading-line nil)
-  (custom-set-faces! '(markdown-header-delimiter-face :inherit markdown-markup-face)))
+  (setq markdown-fontify-code-blocks-natively t
+        markdown-fontify-whole-heading-line nil))
 
-;; rdoc ruby docs !!! so shiny !!!
+;; reStructuredText (.rst) - who needs a standard anyways?
+(setq rst-default-indent 0
+      rst-preferred-adornments ;; https://devguide.python.org/documentation/markup/#sections
+      '((?# over-and-under 0)
+        (?* over-and-under 0)
+        (?= simple 0)
+        (?- simple 0)
+        (?^ simple 0)
+        (?\" simple 0)))
 
+;; RubyDocs (.rdoc) - ruby !!! so shiny !!!
 (use-package! rdoc-mode
   :mode "\\.rdoc\\'")
+
+;;; config.el ends here

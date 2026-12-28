@@ -4,10 +4,8 @@
 (package! centered-cursor-mode)
 (package! auto-rename-tag)
 
-(package! odin-ts-mode
-  :recipe (:host github :repo "Sampie159/odin-ts-mode"))
-
-(package! odin-mode :disable t)
+(package! goose-ts-mode
+  :recipe (:local-repo "lisp/goose-ts-mode"))
 
 ; markup
 (package! textile-mode)
