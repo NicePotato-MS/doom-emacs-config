@@ -9,14 +9,17 @@
 ;; meow :3
 (setopt doom-theme 'doom-dark+)
 (custom-set-faces!
-  `(outline-1 :foreground ,(doom-color 'magenta))
-  `(outline-2 :foreground ,(doom-darken 'magenta 0.1))
-  `(outline-3 :foreground ,(doom-darken 'magenta 0.175))
-  `(outline-4 :foreground ,(doom-darken 'magenta 0.25))
-  `(outline-5 :foreground ,(doom-darken 'magenta 0.325))
-  `(outline-6 :foreground ,(doom-darken 'magenta 0.4))
-  `(outline-7 :foreground ,(doom-blend (doom-color 'base7) (doom-darken 'magenta 0.4) 0.3))
-  `(outline-8 :foreground ,(doom-blend (doom-color 'base7) (doom-darken 'magenta 0.4) 0.6)))
+  `(outline-1 :height 2.0 :weight bold :foreground ,(doom-color 'magenta))
+  `(outline-2 :height 1.8 :weight bold :foreground ,(doom-darken 'magenta 0.1))
+  `(outline-3 :height 1.6 :weight bold :foreground ,(doom-darken 'magenta 0.175))
+  `(outline-4 :height 1.4 :weight bold :foreground ,(doom-darken 'magenta 0.25))
+  `(outline-5 :height 1.2 :weight bold :foreground ,(doom-darken 'magenta 0.325))
+  `(outline-6 :height 1.0 :weight bold :foreground ,(doom-darken 'magenta 0.4))
+  `(outline-7 :height 1.0 :weight bold
+              :foreground ,(doom-blend (doom-color 'base7) (doom-darken 'magenta 0.4) 0.3))
+  `(outline-8 :height 1.0 :weight bold
+              :foreground ,(doom-blend (doom-color 'base7) (doom-darken 'magenta 0.4) 0.6))
+  `(markup-display-marker :foreground ,(doom-color 'base5)))
 
 (setopt display-line-numbers-type 'relative) ;; nil: off, t: linear, relative: 'relative
 
@@ -177,65 +180,18 @@
         '("rustfmt" "+nightly" "--quiet" "--emit" "stdout")))
 
 
-;; Markup languages wow so crazy
- 
-;; Shared rules for org, markdown, adoc, reStructuredText, textile, and LaTeX
-(custom-set-faces!
-  '((org-level-1 org-document-title markdown-header-face-1
-     adoc-title-0-face rst-level-1 textile-h1-face
-     font-latex-sectioning-0-face)
-    :inherit outline-1 :height 2.0 :weight bold)
-  '((org-level-2 markdown-header-face-2
-     adoc-title-1-face rst-level-2 textile-h2-face
-     font-latex-sectioning-1-face)
-    :inherit outline-2 :height 1.8 :weight bold)
-  '((org-level-3 markdown-header-face-3
-     adoc-title-2-face rst-level-3 textile-h3-face
-     font-latex-sectioning-2-face)
-    :inherit outline-3 :height 1.6 :weight bold)
-  '((org-level-4 markdown-header-face-4
-     adoc-title-3-face rst-level-4 textile-h4-face
-     font-latex-sectioning-3-face)
-    :inherit outline-4 :height 1.4 :weight bold)
-  '((org-level-5 markdown-header-face-5
-     adoc-title-4-face rst-level-5 textile-h5-face
-     font-latex-sectioning-4-face)
-    :inherit outline-5 :height 1.2 :weight bold)
-  '((org-level-6 markdown-header-face-6
-     adoc-title-5-face rst-level-6 textile-h6-face
-     font-latex-sectioning-5-face)
-    :inherit outline-6 :height 1.0 :weight bold)
-  '(org-level-7 :inherit outline-7 :height 1.0 :weight bold)
-  '(org-level-8 :inherit outline-8 :height 1.0 :weight bold)
-  '(markdown-header-delimiter-face :inherit markdown-markup-face))
-
-;; Org (.org) - emacs hood classic
-(after! org
-  (setq org-src-fontify-natively t
-        org-fontify-whole-heading-line nil
-        org-cycle-level-faces nil))
-
-;; AsciiDoc (.adoc) - how professional!
-(after! adoc-mode
-  (setq adoc-fontify-code-blocks-natively t))
-
-;; markdown (.md) - how original
-(after! markdown-mode
-  (setq markdown-fontify-code-blocks-natively t
-        markdown-fontify-whole-heading-line nil))
-
-;; reStructuredText (.rst) - who needs a standard anyways?
-(setq rst-default-indent 0
-      rst-preferred-adornments ;; https://devguide.python.org/documentation/markup/#sections
-      '((?# over-and-under 0)
-        (?* over-and-under 0)
-        (?= simple 0)
-        (?- simple 0)
-        (?^ simple 0)
-        (?\" simple 0)))
-
-;; RubyDocs (.rdoc) - ruby !!! so shiny !!!
-(use-package! rdoc-mode
-  :mode "\\.rdoc\\'")
+;; markup languages wow so crazy
+(load! "lisp/markup")
+(load! "lisp/markup-evil")
+(load! "lisp/adoc-mode")
+(load! "lisp/creole-mode")
+(load! "lisp/latex-mode")
+(load! "lisp/markdown-mode")
+(load! "lisp/mediawiki-mode")
+(load! "lisp/org-mode")
+(load! "lisp/perl-mode")
+(load! "lisp/rdoc-mode")
+(load! "lisp/rst-mode")
+(load! "lisp/textile-mode")
 
 ;;; config.el ends here
